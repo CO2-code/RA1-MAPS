@@ -6,6 +6,12 @@ Resources and utilities for maintaining Red Alert 1 maps.
 
 The `tools/maplist_updater.py` script updates an existing map-list Excel workbook with SHA-1 hashes and UIName values extracted from `.mpr` files.
 
-See [the updater documentation](tools/README.md) for requirements, setup, and usage.
+Edit the four configuration constants at the top of the script to set the workbook path, maps folder, output path, and dry-run mode. Run it with:
 
-The updater runs in dry-run mode by default. Use `--apply` only after reviewing the proposed changes.
+```bat
+py -3.8 tools\maplist_updater.py
+```
+
+It defaults to dry-run mode. Review the proposed changes, then set `DRY_RUN = False` to save the updated workbook.
+
+See [the updater documentation](tools/README.md) for requirements and details.
