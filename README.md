@@ -4,7 +4,7 @@ Resources and utilities for maintaining Red Alert 1 maps.
 
 ## Map list updater
 
-The `tools/maplist_updater.py` script updates an existing map-list Excel workbook with SHA-1 hashes and UIName values extracted from `.mpr` files.
+The `tools/maplist_updater.py` script updates an existing map-list Excel workbook with SHA-1 hashes, UIName values, and missing PNG thumbnails from `.mpr` files.
 
 Edit the four configuration constants at the top of the script to set the workbook path, maps folder, output path, and dry-run mode. Run it with:
 
