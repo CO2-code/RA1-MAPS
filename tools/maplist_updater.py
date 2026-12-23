@@ -5,6 +5,7 @@ import shutil
 import sys
 
 import openpyxl
+from openpyxl.drawing.image import Image as XLImage
 
 
 WORKBOOK_PATH = r"C:\Maps\RA-MapList-NC_V1.xlsx"
@@ -111,6 +112,44 @@ def last_data_row(sheet):
     return last_row
 
 
+def has_thumbnail(sheet, row):
+    for image in sheet._images:
+        anchor = image.anchor
+        if not isinstance(anchor, str):
+            if anchor._from.col == 0 and anchor._from.row == row - 1:
+                return True
+    return False
+
+
+def add_thumbnail(sheet, image_path, row):
+    if not os.path.isfile(image_path) or has_thumbnail(sheet, row):
+        return False
+
+    image = XLImage(image_path)
+    column_width = sheet.column_dimensions["A"].width or 13
+    row_height = sheet.row_dimensions[row].height or 60
+    max_width = max(1, column_width * 7 + 5)
+    max_height = max(1, row_height * 4 / 3)
+    scale = min(max_width / image.width, max_height / image.height, 1)
+
+    image.width = max(1, int(image.width * scale))
+    image.height = max(1, int(image.height * scale))
+    sheet.add_image(image, "A" + str(row))
+    return True
+
+
+def fit_hash_and_name_columns(workbook):
+    for sheet_name in sorted(set(MAP_SHEETS.values())):
+        sheet = workbook[sheet_name]
+        for column in (5, 6):
+            longest = 0
+            for row in range(1, sheet.max_row + 1):
+                value = sheet.cell(row, column).value
+                if value is not None:
+                    longest = max(longest, len(str(value)))
+            sheet.column_dimensions[openpyxl.utils.get_column_letter(column)].width = min(255, max(12, longest + 2))
+
+
 def update_workbook(workbook_path, maps_folder, output_path, dry_run):
     if not os.path.isfile(workbook_path):
         raise FileNotFoundError("Workbook not found: " + workbook_path)
@@ -153,6 +192,7 @@ def update_workbook(workbook_path, maps_folder, output_path, dry_run):
     added = 0
     skipped = 0
     errors = 0
+    images_added = 0
 
     for path in map_files:
         filename = os.path.basename(path)
@@ -177,10 +217,19 @@ def update_workbook(workbook_path, maps_folder, output_path, dry_run):
 
         if key in existing:
             row = existing[key]
+            sheet = workbook[sheet_name]
             if not dry_run:
-                sheet = workbook[sheet_name]
                 sheet.cell(row, 5).value = file_hash
                 sheet.cell(row, 6).value = ui_name or None
+
+            image_path = os.path.splitext(path)[0] + ".png"
+            if os.path.isfile(image_path) and not has_thumbnail(sheet, row):
+                if dry_run:
+                    print("IMAGE:", filename, "->", os.path.basename(image_path))
+                    images_added += 1
+                elif add_thumbnail(sheet, image_path, row):
+                    print("IMAGE:", filename, "->", os.path.basename(image_path))
+                    images_added += 1
 
             print("UPDATE:", filename, "->", sheet_name)
             updated += 1
@@ -196,6 +245,15 @@ def update_workbook(workbook_path, maps_folder, output_path, dry_run):
             sheet.cell(new_row, 5).value = file_hash
             sheet.cell(new_row, 6).value = ui_name or None
 
+        image_path = os.path.splitext(path)[0] + ".png"
+        if os.path.isfile(image_path):
+            if dry_run:
+                print("IMAGE:", filename, "->", os.path.basename(image_path))
+                images_added += 1
+            elif add_thumbnail(sheet, image_path, new_row):
+                print("IMAGE:", filename, "->", os.path.basename(image_path))
+                images_added += 1
+
         existing[key] = new_row
         print("ADD:", filename, "->", sheet_name)
         added += 1
@@ -205,10 +263,13 @@ def update_workbook(workbook_path, maps_folder, output_path, dry_run):
     print("Added:", added)
     print("Skipped:", skipped)
     print("Errors:", errors)
+    print("Images to embed:" if dry_run else "Images embedded:", images_added)
 
     if dry_run:
         print("\nDRY RUN: workbook was not changed.")
         return
+
+    fit_hash_and_name_columns(workbook)
 
     backup_path = workbook_path + ".bak"
 
