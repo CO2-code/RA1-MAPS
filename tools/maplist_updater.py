@@ -1,4 +1,3 @@
-import argparse
 import hashlib
 import os
 import re
@@ -6,6 +5,12 @@ import shutil
 import sys
 
 import openpyxl
+
+
+WORKBOOK_PATH = r"C:\Maps\RA-MapList-NC_V1.xlsx"
+MAPS_FOLDER = r"C:\Maps"
+OUTPUT_PATH = r"C:\Maps\RA-MapList-NC_V1_updated.xlsx"
+DRY_RUN = True
 
 
 MAP_SHEETS = {
@@ -215,26 +220,14 @@ def update_workbook(workbook_path, maps_folder, output_path, dry_run):
     print("Original backup:", backup_path)
 
 
-def main():
-    parser = argparse.ArgumentParser(
-        description="Update RA1 map list SHA-1 hashes and UIName values."
-    )
-    parser.add_argument("--workbook", required=True, help="Path to the map list .xlsx file.")
-    parser.add_argument("--maps", required=True, help="Folder containing .mpr files.")
-    parser.add_argument("--output", required=True, help="Path for the updated .xlsx file.")
-    parser.add_argument(
-        "--apply",
-        action="store_true",
-        help="Save changes. Without this option, only a dry run is performed.",
-    )
-    args = parser.parse_args()
 
+def main():
     try:
         update_workbook(
-            os.path.abspath(args.workbook),
-            os.path.abspath(args.maps),
-            os.path.abspath(args.output),
-            not args.apply,
+            os.path.abspath(WORKBOOK_PATH),
+            os.path.abspath(MAPS_FOLDER),
+            os.path.abspath(OUTPUT_PATH),
+            DRY_RUN,
         )
     except Exception as error:
         print("FAILED:", error)
