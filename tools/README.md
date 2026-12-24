@@ -5,7 +5,7 @@ A Python utility for maintaining the RA1 map-list Excel workbook. It scans Red A
 ## What it does
 
 - Reads `Name=` from the map's `[Basic]` section and writes it to column F (`UIName`).
-- Reads `GameMode=` (falling back to `GameModes=`) and selects the corresponding worksheet: `Popular`, `Standard`, `CounterStrike`,  `Aftermath`, or `BestOf` (including map files marked `GameMode=Best Of`).
+- Reads `GameMode=` (falling back to `GameModes=`) and selects the corresponding worksheet: `Popular`, `Standard`, `CounterStrike`, `Aftermath`, or `BestOf` (including map files marked `GameMode=Best Of`).
 - Calculates the binary SHA-1 of each complete `.mpr` file and writes it to column E.
 - Updates existing entries by **worksheet + filename**, so a filename appearing in different categories is handled independently.
 - Adds maps that are not already listed in the matching worksheet.
