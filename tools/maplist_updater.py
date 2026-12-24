@@ -1,4 +1,6 @@
 import hashlib
+from copy import copy, deepcopy
+from io import BytesIO
 import os
 import re
 import shutil
@@ -20,6 +22,8 @@ MAP_SHEETS = {
     "counterstrike": "CounterStrike",
     "counter strike": "CounterStrike",
     "aftermath": "Aftermath",
+    "best of": "BestOf",
+    "bestof": "BestOf",
 }
 
 CATEGORY_LABELS = {
@@ -27,6 +31,7 @@ CATEGORY_LABELS = {
     "Standard": "Standard",
     "CounterStrike": "counter strike",
     "Aftermath": "After\nmath",
+    "BestOf": "Best Of",
 }
 
 
@@ -148,6 +153,110 @@ def fit_hash_and_name_columns(workbook):
                 if value is not None:
                     longest = max(longest, len(str(value)))
             sheet.column_dimensions[openpyxl.utils.get_column_letter(column)].width = min(255, max(12, longest + 2))
+
+
+def copy_style(source, target):
+    if source.has_style:
+        target.font = copy(source.font)
+        target.fill = copy(source.fill)
+        target.border = copy(source.border)
+        target.alignment = copy(source.alignment)
+        target.number_format = source.number_format
+        target.protection = copy(source.protection)
+
+
+def copy_worksheet(source_sheet, target_sheet):
+    target_sheet.title = source_sheet.title
+
+    for row in source_sheet.iter_rows():
+        for source_cell in row:
+            target_cell = target_sheet.cell(
+                row=source_cell.row,
+                column=source_cell.column,
+                value=source_cell.value,
+            )
+            copy_style(source_cell, target_cell)
+
+            if source_cell.hyperlink:
+                target_cell.hyperlink = copy(source_cell.hyperlink)
+
+            if source_cell.comment:
+                target_cell.comment = copy(source_cell.comment)
+
+    for index, source_dimension in source_sheet.row_dimensions.items():
+        target_dimension = target_sheet.row_dimensions[index]
+        target_dimension.height = source_dimension.height
+        target_dimension.hidden = source_dimension.hidden
+        target_dimension.outlineLevel = source_dimension.outlineLevel
+        target_dimension.collapsed = source_dimension.collapsed
+        target_dimension.thickTop = source_dimension.thickTop
+        target_dimension.thickBot = source_dimension.thickBot
+        copy_style(source_dimension, target_dimension)
+
+    for key, source_dimension in source_sheet.column_dimensions.items():
+        target_dimension = target_sheet.column_dimensions[key]
+        target_dimension.width = source_dimension.width
+        target_dimension.hidden = source_dimension.hidden
+        target_dimension.bestFit = source_dimension.bestFit
+        target_dimension.outlineLevel = source_dimension.outlineLevel
+        target_dimension.collapsed = source_dimension.collapsed
+        target_dimension.min = source_dimension.min
+        target_dimension.max = source_dimension.max
+        copy_style(source_dimension, target_dimension)
+
+    for merged_range in source_sheet.merged_cells.ranges:
+        target_sheet.merge_cells(str(merged_range))
+
+    target_sheet.sheet_format = copy(source_sheet.sheet_format)
+    target_sheet.sheet_properties = copy(source_sheet.sheet_properties)
+    target_sheet.page_margins = copy(source_sheet.page_margins)
+    target_sheet.page_setup = copy(source_sheet.page_setup)
+    target_sheet.print_options = copy(source_sheet.print_options)
+    target_sheet.freeze_panes = source_sheet.freeze_panes
+    target_sheet.auto_filter.ref = source_sheet.auto_filter.ref
+    target_sheet.sheet_state = source_sheet.sheet_state
+    target_sheet.sheet_view.showGridLines = source_sheet.sheet_view.showGridLines
+    target_sheet.sheet_view.zoomScale = source_sheet.sheet_view.zoomScale
+    target_sheet.sheet_view.zoomScaleNormal = source_sheet.sheet_view.zoomScaleNormal
+    target_sheet.sheet_view.rightToLeft = source_sheet.sheet_view.rightToLeft
+
+    if source_sheet.print_area:
+        target_sheet.print_area = source_sheet.print_area
+
+    if source_sheet.print_title_rows:
+        target_sheet.print_title_rows = source_sheet.print_title_rows
+
+    if source_sheet.print_title_cols:
+        target_sheet.print_title_cols = source_sheet.print_title_cols
+
+    target_sheet.conditional_formatting = copy(source_sheet.conditional_formatting)
+    target_sheet.data_validations = copy(source_sheet.data_validations)
+
+    for source_image in source_sheet._images:
+        image_data = source_image._data()
+        target_image = XLImage(BytesIO(image_data))
+        target_image.width = source_image.width
+        target_image.height = source_image.height
+        target_image.anchor = deepcopy(source_image.anchor)
+        target_sheet.add_image(target_image)
+
+
+def export_split_workbooks(workbook, output_path):
+    output_directory = os.path.dirname(output_path) or os.curdir
+    output_stem = os.path.splitext(os.path.basename(output_path))[0]
+
+    for sheet_name in sorted(set(MAP_SHEETS.values())):
+        split_workbook = openpyxl.Workbook()
+        split_sheet = split_workbook.active
+        copy_worksheet(workbook[sheet_name], split_sheet)
+        split_workbook.properties = copy(workbook.properties)
+
+        split_path = os.path.join(
+            output_directory,
+            output_stem + "_" + sheet_name + ".xlsx",
+        )
+        split_workbook.save(split_path)
+        print("Exported:", split_path)
 
 
 def update_workbook(workbook_path, maps_folder, output_path, dry_run):
@@ -277,8 +386,9 @@ def update_workbook(workbook_path, maps_folder, output_path, dry_run):
         shutil.copy2(workbook_path, backup_path)
 
     workbook.save(output_path)
-    print("\nSaved:", output_path)
+    print("\nSaved master workbook:", output_path)
     print("Original backup:", backup_path)
+    export_split_workbooks(workbook, output_path)
 
 
 
