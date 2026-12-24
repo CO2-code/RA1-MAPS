@@ -5,12 +5,13 @@ A Python utility for maintaining the RA1 map-list Excel workbook. It scans Red A
 ## What it does
 
 - Reads `Name=` from the map's `[Basic]` section and writes it to column F (`UIName`).
-- Reads `GameMode=` (falling back to `GameModes=`) and selects the corresponding worksheet: `Popular`, `Standard`, `CounterStrike`, or `Aftermath`.
+- Reads `GameMode=` (falling back to `GameModes=`) and selects the corresponding worksheet: `Popular`, `Standard`, `CounterStrike`,  `Aftermath`, or `BestOf` (including map files marked `GameMode=Best Of`).
 - Calculates the binary SHA-1 of each complete `.mpr` file and writes it to column E.
 - Updates existing entries by **worksheet + filename**, so a filename appearing in different categories is handled independently.
 - Adds maps that are not already listed in the matching worksheet.
 - Looks for a matching PNG beside each map file (for example, `Popular\\X.mpr` and `Popular\\X.png`) and embeds it in column A when that row has no thumbnail.
 - Fits columns E and F to their contents when saving.
+- Keeps the updated all-modes workbook as the master output and also exports one standalone workbook per game mode, containing that mode's worksheet and its thumbnails.
 - Leaves existing thumbnails and other populated cells alone.
 - Defaults to a dry run. Set `DRY_RUN = False` only when ready to save.
 - Creates a `.bak` copy of the original workbook before saving.
@@ -47,11 +48,11 @@ py -3.8 maplist_updater.py
 
 With `DRY_RUN = True`, it reports proposed updates, additions, and available thumbnails to embed. The workbook is not changed.
 
-After reviewing the output, change `DRY_RUN = False` and run it again. The updated workbook is saved to `OUTPUT_PATH`; the original workbook remains untouched, and a `.bak` copy is created beside it before saving.
+After reviewing the output, change `DRY_RUN = False` and run it again. The updated all-modes workbook is saved to `OUTPUT_PATH`; the original workbook remains untouched, and a `.bak` copy is created beside it before saving. The script also creates one smaller file beside the master output for each mode, named like `RA-MapList-NC_V1_updated_Popular.xlsx`, `RA-MapList-NC_V1_updated_Aftermath.xlsx`, and `RA-MapList-NC_V1_updated_BestOf.xlsx`.
 
 ## Notes
 
-- The workbook must contain the worksheets `Popular`, `Standard`, `CounterStrike`, `Aftermath`, and `TEMPLATE`.
+- The workbook must contain the worksheets `Popular`, `Standard`, `CounterStrike`, `Aftermath`, `BestOf`, and `TEMPLATE`.
 - New entries are assigned using their map `GameMode`; the script does not infer whether a map belongs in the curated `Popular` list.
 - Maps with an unsupported or missing game mode are reported as `SKIP`.
 - The script processes `.mpr` files recursively, including files in subfolders.
