@@ -241,7 +241,8 @@ def copy_worksheet(source_sheet, target_sheet):
         target_sheet.add_image(target_image)
 
 
-def export_split_workbooks(workbook, output_path):
+def export_split_workbooks(output_path):
+    workbook = openpyxl.load_workbook(output_path)
     output_directory = os.path.dirname(output_path) or os.curdir
     output_stem = os.path.splitext(os.path.basename(output_path))[0]
 
@@ -257,6 +258,8 @@ def export_split_workbooks(workbook, output_path):
         )
         split_workbook.save(split_path)
         print("Exported:", split_path)
+
+    workbook.close()
 
 
 def update_workbook(workbook_path, maps_folder, output_path, dry_run):
@@ -388,7 +391,9 @@ def update_workbook(workbook_path, maps_folder, output_path, dry_run):
     workbook.save(output_path)
     print("\nSaved master workbook:", output_path)
     print("Original backup:", backup_path)
-    export_split_workbooks(workbook, output_path)
+    workbook.close()
+    del workbook
+    export_split_workbooks(output_path)
 
 
 
