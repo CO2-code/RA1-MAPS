@@ -1,3 +1,4 @@
+import gc
 import hashlib
 from copy import copy, deepcopy
 from io import BytesIO
@@ -391,8 +392,11 @@ def update_workbook(workbook_path, maps_folder, output_path, dry_run):
     workbook.save(output_path)
     print("\nSaved master workbook:", output_path)
     print("Original backup:", backup_path)
+    template = None
+    sheet = None
     workbook.close()
     del workbook
+    gc.collect()
     export_split_workbooks(output_path)
 
 
