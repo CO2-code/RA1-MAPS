@@ -52,6 +52,16 @@ class MpMapsUpdaterTests(unittest.TestCase):
         self.assertEqual(values["MaxPlayers"], "4")
         self.assertEqual(values["Waypoint1"], "2222")
 
+    def test_parse_rejects_invalid_map_dimensions(self):
+        path = os.path.join(self.temp_dir, "Popular", "bad.mpr")
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(
+                "[Basic]\nName=Bad Map\nGameMode=Standard\nMaxPlayer=2\n"
+                "[Map]\nX=0\nY=0\nWidth=0\nHeight=32\n"
+            )
+        with self.assertRaises(ValueError):
+            updater.parse_map(path)
+
     def test_reconcile_preserves_custom_sections_and_removes_stale_listed_maps(self):
         parser = self.create_parser()
         changes = updater.reconcile_maps(parser, {}, ["Popular", "Standards"], set())
