@@ -118,6 +118,16 @@ def parse_map(path):
     section["MaxPlayers"] = str(max_players)
     section["EnforceMaxPlayers"] = "True"
 
+    for field in DIMENSION_FIELDS:
+        if field not in section:
+            continue
+        try:
+            minimum = 0 if field in ("X", "Y") else 1
+            if int(section[field]) < minimum:
+                raise ValueError()
+        except (TypeError, ValueError):
+            raise ValueError("Invalid [Map] " + field + " value: " + str(section[field]))
+
     raw_count = header.get("NumberStartingPoints", str(MAX_WAYPOINTS))
     try:
         waypoint_count = int(raw_count)
@@ -292,7 +302,8 @@ def validate_mp_maps(parser, package_root):
                 issues.append(("WARNING", "[" + section + "] is missing " + field + "."))
             else:
                 try:
-                    if int(value) < 1:
+                    minimum = 0 if field in ("X", "Y") else 1
+                    if int(value) < minimum:
                         raise ValueError()
                 except ValueError:
                     issues.append(("WARNING", "[" + section + "] has an invalid " + field + " value: " + value))
