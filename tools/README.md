@@ -100,7 +100,7 @@ PACKAGE_ROOT is the directory used to check paths such as CustomIniPath=INI\Map 
 - Checks [GameModes], playable-mode sections, CustomIniPath files, forced-spawn references, map metadata, player limits, dimensions, waypoints, duplicate descriptions, broken map references, and orphaned sections.
 - Preserves game-mode definitions and unrelated/custom sections. Validation reports problems but does not rewrite [GameModes], mode sections, or forced-spawn settings.
 
-Popular is treated as a map category, not a playable entry in [GameModes]. The RA1 configuration defines Standard, Aftermath, and Counterstrike as playable modes; the updater does not add Popular to that list.
+Popular and Best Of are treated as map categories, not playable entries in [GameModes]. The RA1 configuration defines Standard, Aftermath, and Counterstrike as playable modes; the updater does not add either category to that list.
 
 ### Usage
 
