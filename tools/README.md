@@ -101,7 +101,7 @@ PACKAGE_ROOT is the directory used to check paths such as CustomIniPath=INI\Map 
 - Automatically appends playable modes found in map files to [GameModes] when a matching mode configuration section already exists. It does not invent the required UIName, CustomIniPath, or ForcedSpawnIniOptions configuration; missing mode sections are reported for manual setup.
 - Preserves existing [GameModes] entries, game-mode definitions, forced-spawn settings, and unrelated/custom sections. Existing modes are never removed just because no maps currently use them.
 
-Popular and Best Of are treated as map categories, not playable entries in [GameModes]. The RA1 configuration defines Standard, Aftermath, and Counterstrike as playable modes; the updater does not add either category to that list.
+Popular is treated as a map category, not a playable entry in [GameModes]. Best Of is synchronized as a playable mode when maps use it and a matching [Best Of] configuration section exists. The updater does not create that mode section automatically because its CustomIniPath and forced-spawn settings must be configured deliberately.
 
 ### Usage
 
