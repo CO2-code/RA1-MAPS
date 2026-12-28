@@ -191,6 +191,56 @@ def discover_maps(issues):
     return maps, available_folders, present_map_keys
 
 
+def sync_game_modes(parser, maps):
+    modes_section = find_section_name(parser, "GameModes")
+    if modes_section is None:
+        parser.add_section("GameModes")
+        modes_section = "GameModes"
+
+    existing_names = set()
+    numeric_indices = []
+    for option, value in parser.items(modes_section, raw=True):
+        existing_names.add(value.strip().casefold())
+        if option.isdigit():
+            numeric_indices.append(int(option))
+
+    next_index = max(numeric_indices) + 1 if numeric_indices else 0
+    discovered_modes = []
+    seen = set()
+    for values in maps.values():
+        for mode in normalize_modes(values.get("GameModes", "")):
+            folded = mode.casefold()
+            if folded == "popular" or folded in seen:
+                continue
+            seen.add(folded)
+            discovered_modes.append(mode)
+
+    added = []
+    warnings = []
+    for mode in discovered_modes:
+        mode_section = find_section_name(parser, mode)
+        if mode_section is None:
+            warnings.append(
+                "Map files use GameMode '" + mode +
+                "', but the matching [" + mode + "] configuration section is missing. "
+                "Create that section before it can be added to [GameModes]."
+            )
+            continue
+
+        canonical_name = mode_section
+        if canonical_name.casefold() in existing_names:
+            continue
+
+        while parser.has_option(modes_section, str(next_index)):
+            next_index += 1
+        parser.set(modes_section, str(next_index), canonical_name)
+        next_index += 1
+        existing_names.add(canonical_name.casefold())
+        added.append(canonical_name)
+
+    return added, warnings
+
+
 def validate_configuration(parser, package_root):
     issues = []
     game_modes = []
@@ -443,11 +493,13 @@ def update_mp_maps():
         raise RuntimeError("No configured map folders are available. MPMaps.ini was not changed.")
 
     changes = reconcile_maps(parser, maps, available_folders, present_map_keys)
-    issues = discovery_issues + validate_mp_maps(parser, PACKAGE_ROOT)
+    added_modes, mode_warnings = sync_game_modes(parser, maps)
+    issues = discovery_issues + [("WARNING", warning) for warning in mode_warnings] + validate_mp_maps(parser, PACKAGE_ROOT)
 
     print("\nMaps discovered: " + str(len(maps)))
     print("Map folders scanned: " + ", ".join(available_folders))
     print("Map sections added: " + str(len(changes["added"])))
+    print("Game modes added to [GameModes]: " + (", ".join(added_modes) if added_modes else "0"))
     print("Stale map sections removed: " + str(len(changes["removed"])))
     print("Existing map sections updated: " + str(len(changes["updated"])))
     print("[MultiMaps] entries: {0} -> {1}".format(changes["multi_maps_before"], changes["multi_maps_after"]))
