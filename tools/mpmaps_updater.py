@@ -13,11 +13,10 @@ MAP_KEY_PREFIX = "Maps"
 
 MAP_FOLDERS = [
     "Popular",
-    "Standard",
     "Standards",
     "Counterstrike",
     "Aftermath",
-    "BestOf"
+    "Fight Night"
 ]
 
 SECTION_FIELDS = [
@@ -55,8 +54,6 @@ def map_key(path):
     relative = os.path.relpath(path, MAPS_FOLDER)
     relative = os.path.splitext(relative)[0]
     parts = relative.replace("/", "\\").split("\\")
-    if parts and parts[0].lower() == "standard":
-        parts[0] = "Standards"
     return MAP_KEY_PREFIX + "\\" + "\\".join(parts)
 
 
