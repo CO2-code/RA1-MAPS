@@ -62,14 +62,15 @@ After reviewing the output, change `DRY_RUN = False` and run it again. The updat
 
 ## MPMaps.ini Updater
 
-The Python MPMaps updater follows the CnCNet `mpmaps-updater` tool. It scans the map folders, creates entries for new maps, removes entries for maps that no longer exist, refreshes existing map dimensions, and rebuilds `[MultiMaps]` alphabetically by map description.
+The Python MPMaps updater is adapted to RA1. It scans the configured map folders, adds new map sections, removes stale listed maps, fills missing metadata, refreshes dimensions, validates the configuration, and rebuilds [MultiMaps] alphabetically by map description.
 
 ### Paths
 
-Edit the constants at the top of `mpmaps_updater.py`:
+Edit the constants at the top of mpmap_updater.py:
 
 ```python
-MAPS_FOLDER = r"C:\\Maps"
+MAPS_FOLDER = r"C:\Maps"
+PACKAGE_ROOT = MAPS_FOLDER
 DRY_RUN = True
 CREATE_BACKUP = True
 ```
@@ -77,16 +78,29 @@ CREATE_BACKUP = True
 Expected layout:
 
 ```text
-C:\\Maps\\
+C:\Maps\
     MPMaps.ini
-    Popular\\
-    Standards\\
-    Counterstrike\\
-    Aftermath\\
-    Fight Night\\
+    Popular\
+    Standards\
+    Counterstrike\
+    Aftermath\
+    Fight Night\
 ```
 
-The folder names are used directly when building map keys: `Standards` and `Fight Night` are not renamed to `Standard` or `BestOf`.
+The folder names are used directly when building map keys: Standards and Fight Night are not renamed to Standard or BestOf. Missing folders are skipped and their existing entries are left untouched. Create an empty folder when you intentionally want all maps removed from that category.
+
+PACKAGE_ROOT is the directory used to check paths such as CustomIniPath=INI\Map Code\Standard.ini. Set it to the RA1 package directory if that directory is different from C:\Maps. Missing CustomIniPath files are reported as warnings and are not modified.
+
+### What it updates
+
+- Adds new map sections from the map's [Basic] and [Map] data, plus up to eight starting waypoints.
+- For existing sections, refreshes X, Y, Width, and Height, and fills only missing metadata. Existing non-empty curated values are preserved.
+- Removes a stale map section only when its folder exists, the map is listed in [MultiMaps], and its .mpr file is no longer present.
+- Rebuilds [MultiMaps] with sequential numeric keys, sorted by Description, while retaining entries outside the managed folders.
+- Checks [GameModes], playable-mode sections, CustomIniPath files, forced-spawn references, map metadata, player limits, dimensions, waypoints, duplicate descriptions, broken map references, and orphaned sections.
+- Preserves game-mode definitions and unrelated/custom sections. Validation reports problems but does not rewrite [GameModes], mode sections, or forced-spawn settings.
+
+Popular is treated as a map category, not a playable entry in [GameModes]. The RA1 configuration defines Standard, Aftermath, and Counterstrike as playable modes; the updater does not add Popular to that list.
 
 ### Usage
 
@@ -96,6 +110,6 @@ Run with Python 3.6 or newer:
 py -3.8 mpmaps_updater.py
 ```
 
-Review the proposed additions, removals, and dimension changes while `DRY_RUN = True`. Set it to `False` to write the updated `MPMaps.ini`. A `.bak` backup is created first when `CREATE_BACKUP = True`.
+Review the proposed changes and validation warnings while DRY_RUN = True. Set it to False to write the updated MPMaps.ini. A .bak backup is created first when CREATE_BACKUP = True. Validation errors stop the write; warnings are reported but do not automatically block safe map-list changes.
 
-The script only manages map sections and `[MultiMaps]`; other MPMaps.ini sections and settings are retained.
+The updater does not delete unlisted map sections. Those are reported as orphans for manual review, so an unreferenced custom section is not removed automatically.
