@@ -1,0 +1,27 @@
+name: MPMaps updater tests
+
+on:
+  push:
+    branches:
+      - tools/maplist-updater
+    paths:
+      - "tools/mpmaps_updater.py"
+      - "tools/test_mpmaps_updater.py"
+      - ".github/workflows/mpmaps-updater-tests.yml"
+  pull_request:
+    paths:
+      - "tools/mpmaps_updater.py"
+      - "tools/test_mpmaps_updater.py"
+      - ".github/workflows/mpmaps-updater-tests.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run MPMaps updater tests
+        working-directory: tools
+        run: python -m unittest -v test_mpmaps_updater.py
