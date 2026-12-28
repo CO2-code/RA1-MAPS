@@ -80,13 +80,13 @@ Expected layout:
 C:\\Maps\\
     MPMaps.ini
     Popular\\
-    Standard\\
+    Standards\\
     Counterstrike\\
     Aftermath\\
-    BestOf\\
+    Fight Night\\
 ```
 
-The script also recognizes a `Standards` folder for compatibility with the existing `Maps\\Standards` entries.
+The folder names are used directly when building map keys: `Standards` and `Fight Night` are not renamed to `Standard` or `BestOf`.
 
 ### Usage
 
