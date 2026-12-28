@@ -62,6 +62,24 @@ class MpMapsUpdaterTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             updater.parse_map(path)
 
+    def test_best_of_is_accepted_as_a_map_category(self):
+        parser = self.create_parser()
+        parser.add_section("Maps\\Fight Night\\best_of")
+        for key, value in {
+            "Description": "Best Of Map",
+            "GameModes": "Best Of",
+            "MinPlayers": "1",
+            "MaxPlayers": "4",
+            "X": "1",
+            "Y": "1",
+            "Width": "64",
+            "Height": "64",
+            "Waypoint0": "1234"
+        }.items():
+            parser.set("Maps\\Fight Night\\best_of", key, value)
+        issues = updater.validate_mp_maps(parser, self.temp_dir)
+        self.assertFalse(any("unregistered GameModes value: Best Of" in message for level, message in issues))
+
     def test_reconcile_preserves_custom_sections_and_removes_stale_listed_maps(self):
         parser = self.create_parser()
         changes = updater.reconcile_maps(parser, {}, ["Popular", "Standards"], set())
