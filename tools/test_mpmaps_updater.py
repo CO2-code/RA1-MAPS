@@ -62,6 +62,33 @@ class MpMapsUpdaterTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             updater.parse_map(path)
 
+    def test_sync_adds_available_modes_with_existing_definitions(self):
+        parser = self.create_parser()
+        parser.add_section("Best Of")
+        parser.set("Best Of", "UIName", "Best Of")
+        maps = {
+            "Maps\\Fight Night\\test": {"GameModes": "Best Of"},
+            "Maps\\Popular\\test": {"GameModes": "Popular"}
+        }
+        added, warnings = updater.sync_game_modes(parser, maps)
+        self.assertEqual(added, ["Best Of"])
+        self.assertEqual(warnings, [])
+        self.assertEqual(list(updater.section_dict(parser, "GameModes").values()), ["Standard", "Best Of"])
+
+        added_again, warnings_again = updater.sync_game_modes(parser, maps)
+        self.assertEqual(added_again, [])
+        self.assertEqual(warnings_again, [])
+
+    def test_sync_does_not_add_mode_without_configuration_section(self):
+        parser = self.create_parser()
+        added, warnings = updater.sync_game_modes(
+            parser,
+            {"Maps\\Fight Night\\test": {"GameModes": "Best Of"}}
+        )
+        self.assertEqual(added, [])
+        self.assertEqual(len(warnings), 1)
+        self.assertEqual(list(updater.section_dict(parser, "GameModes").values()), ["Standard"])
+
     def test_best_of_is_accepted_as_a_map_category(self):
         parser = self.create_parser()
         parser.add_section("Maps\\Fight Night\\best_of")
