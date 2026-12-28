@@ -58,3 +58,44 @@ After reviewing the output, change `DRY_RUN = False` and run it again. The updat
 - The script processes `.mpr` files recursively, including files in subfolders.
 - PNG thumbnails must have the same base filename as the map and be in the same folder.
 - Review the saved workbook in Excel to confirm its formatting and embedded objects.
+
+
+## MPMaps.ini Updater
+
+The Python MPMaps updater follows the CnCNet `mpmaps-updater` tool. It scans the map folders, creates entries for new maps, removes entries for maps that no longer exist, refreshes existing map dimensions, and rebuilds `[MultiMaps]` alphabetically by map description.
+
+### Paths
+
+Edit the constants at the top of `mpmaps_updater.py`:
+
+```python
+MAPS_FOLDER = r"C:\\Maps"
+DRY_RUN = True
+CREATE_BACKUP = True
+```
+
+Expected layout:
+
+```text
+C:\\Maps\\
+    MPMaps.ini
+    Popular\\
+    Standard\\
+    Counterstrike\\
+    Aftermath\\
+    BestOf\\
+```
+
+The script also recognizes a `Standards` folder for compatibility with the existing `Maps\\Standards` entries.
+
+### Usage
+
+Run with Python 3.6 or newer:
+
+```bat
+py -3.8 mpmaps_updater.py
+```
+
+Review the proposed additions, removals, and dimension changes while `DRY_RUN = True`. Set it to `False` to write the updated `MPMaps.ini`. A `.bak` backup is created first when `CREATE_BACKUP = True`.
+
+The script only manages map sections and `[MultiMaps]`; other MPMaps.ini sections and settings are retained.
