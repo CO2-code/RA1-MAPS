@@ -62,8 +62,8 @@ class MpMapsUpdaterTests(unittest.TestCase):
 
         parser = self.create_parser()
         updater.reconcile_maps(parser, {}, ["Popular"], set())
+        self.assertIsNotNone(updater.find_section_name(parser, "Maps\\Standards\\keep"))
         self.assertIsNotNone(updater.find_section_name(parser, "Maps\\Archive\\custom"))
-        self.assertIsNotNone(updater.find_section_name(parser, "Maps\\Popular\\old"))
 
     def test_validator_reports_broken_references_orphans_and_duplicates(self):
         parser = self.create_parser()
