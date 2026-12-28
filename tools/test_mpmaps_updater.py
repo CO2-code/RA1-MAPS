@@ -52,18 +52,21 @@ class MpMapsUpdaterTests(unittest.TestCase):
         self.assertEqual(values["MaxPlayers"], "4")
         self.assertEqual(values["Waypoint1"], "2222")
 
-    def test_reconcile_keeps_custom_sections_and_missing_folder_entries(self):
+    def test_reconcile_preserves_custom_sections_and_removes_stale_listed_maps(self):
         parser = self.create_parser()
-        maps = {}
-        changes = updater.reconcile_maps(parser, maps, ["Popular", "Standards"], set())
+        changes = updater.reconcile_maps(parser, {}, ["Popular", "Standards"], set())
         self.assertEqual(changes["removed"], ["Maps\\Popular\\old"])
         self.assertIsNotNone(updater.find_section_name(parser, "Maps\\Archive\\custom"))
         self.assertEqual(updater.section_dict(parser, "CustomSettings")["KeepThis"], "Yes")
 
+    def test_reconcile_preserves_entries_from_missing_folders(self):
         parser = self.create_parser()
+        parser.set("MultiMaps", "2", "Maps\\Standards\\keep")
+        parser.add_section("Maps\\Standards\\keep")
+        parser.set("Maps\\Standards\\keep", "Description", "Keep Map")
         updater.reconcile_maps(parser, {}, ["Popular"], set())
         self.assertIsNotNone(updater.find_section_name(parser, "Maps\\Standards\\keep"))
-        self.assertIsNotNone(updater.find_section_name(parser, "Maps\\Archive\\custom"))
+        self.assertIn("Maps\\Standards\\keep", list(updater.section_dict(parser, "MultiMaps").values()))
 
     def test_validator_reports_broken_references_orphans_and_duplicates(self):
         parser = self.create_parser()
