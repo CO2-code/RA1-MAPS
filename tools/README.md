@@ -98,7 +98,8 @@ PACKAGE_ROOT is the directory used to check paths such as CustomIniPath=INI\Map 
 - Removes a stale map section only when its folder exists, the map is listed in [MultiMaps], and its .mpr file is no longer present.
 - Rebuilds [MultiMaps] with sequential numeric keys, sorted by Description, while retaining entries outside the managed folders.
 - Checks [GameModes], playable-mode sections, CustomIniPath files, forced-spawn references, map metadata, player limits, dimensions, waypoints, duplicate descriptions, broken map references, and orphaned sections.
-- Preserves game-mode definitions and unrelated/custom sections. Validation reports problems but does not rewrite [GameModes], mode sections, or forced-spawn settings.
+- Automatically appends playable modes found in map files to [GameModes] when a matching mode configuration section already exists. It does not invent the required UIName, CustomIniPath, or ForcedSpawnIniOptions configuration; missing mode sections are reported for manual setup.
+- Preserves existing [GameModes] entries, game-mode definitions, forced-spawn settings, and unrelated/custom sections. Existing modes are never removed just because no maps currently use them.
 
 Popular and Best Of are treated as map categories, not playable entries in [GameModes]. The RA1 configuration defines Standard, Aftermath, and Counterstrike as playable modes; the updater does not add either category to that list.
 
