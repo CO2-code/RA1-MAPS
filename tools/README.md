@@ -66,7 +66,7 @@ The Python MPMaps updater is adapted to RA1. It scans the configured map folders
 
 ### Paths
 
-Edit the constants at the top of mpmap_updater.py:
+Edit the constants at the top of mpmaps_updater.py:
 
 ```python
 MAPS_FOLDER = r"C:\Maps"
@@ -108,6 +108,13 @@ Run with Python 3.6 or newer:
 
 ```bat
 py -3.8 mpmaps_updater.py
+```
+
+
+Run the unit tests from the `tools` directory:
+
+```bat
+py -3.8 -m unittest -v test_mpmaps_updater.py
 ```
 
 Review the proposed changes and validation warnings while DRY_RUN = True. Set it to False to write the updated MPMaps.ini. A .bak backup is created first when CREATE_BACKUP = True. Validation errors stop the write; warnings are reported but do not automatically block safe map-list changes.
